@@ -17,3 +17,18 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest
+  gateway:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.x"
+          cache: false
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: docker compose up --build --wait --wait-timeout 90
+      - run: curl --retry 5 --retry-connrefused --fail http://127.0.0.1:8100/health
+      - run: python3 scripts/smoke.py
+      - if: always()
+        run: docker compose down

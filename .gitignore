@@ -21,3 +21,6 @@ dist/
 
 # Benchmark output (keep curated results in docs/benchmarks/)
 bench/results/
+
+/gateway
+/gateway.exe

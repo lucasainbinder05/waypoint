@@ -1,19 +1,42 @@
-# Local development services. Not needed until Week 3 (rate limiting, usage records)
-# and Week 4 (semantic cache). Credentials here are for local development only.
 services:
+  gateway:
+    build:
+      context: .
+      target: gateway
+    ports: ["127.0.0.1:8100:8100"]
+    environment:
+      LISTEN_ADDR: ":8100"
+      MOCK_URL: http://mock:9000
+      PROVIDER_TIMEOUT: 2s
+    depends_on:
+      mock:
+        condition: service_healthy
+  mock:
+    build:
+      context: .
+      target: mock
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9000/health')"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  # Reserved for later experiments.
   redis:
+    profiles: ["storage"]
     image: redis:7-alpine
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
 
   postgres:
+    profiles: ["storage"]
     image: pgvector/pgvector:pg16
     environment:
       POSTGRES_USER: waypoint
       POSTGRES_PASSWORD: waypoint
       POSTGRES_DB: waypoint
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
 
